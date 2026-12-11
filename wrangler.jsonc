@@ -1,0 +1,51 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "brazil-kyb-x402-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    // Replace with your public EVM wallet address on Base (NEVER put private keys here!)
+    "X402_PAY_TO": "0xAF40e3525a333a16760C0b60AB69226045C44056",
+    // Phase 1 Testnet: "eip155:84532" (Base Sepolia) | Phase 2 Mainnet: "eip155:8453" (Base)
+    "X402_NETWORK": "eip155:84532",
+    "X402_PRICE_USD": "$0.008",
+    // Phase 1 Testnet: "https://x402.org/facilitator"
+    // Phase 2 Mainnet: "https://api.cdp.coinbase.com/platform/v2/x402" (CDP) or "https://pay.openfacilitator.io"
+    "FACILITATOR_URL": "https://x402.org/facilitator",
+    // Optional public URL returning a pre-built CEIS/CNEP JSON index (cached 24h at the Edge)
+    "SANCTIONS_SNAPSHOT_URL": "",
+    // Optional contact email for polite open-data User-Agent header
+    "CONTACT_EMAIL": ""
+  },
+  "env": {
+    "production": {
+      "name": "brazil-kyb-x402-worker",
+      "vars": {
+        // Public EVM wallet address on Base (0x...) — receives USDC via x402
+        "X402_PAY_TO": "0xAF40e3525a333a16760C0b60AB69226045C44056",
+        "X402_NETWORK": "eip155:8453",
+        "X402_PRICE_USD": "$0.008",
+        // Mainnet Base facilitator:
+        // - OpenFacilitator (free, no account required): "https://pay.openfacilitator.io"
+        // - Coinbase CDP (free up to 1,000 tx/mo, auto-indexes in x402 Bazaar): "https://api.cdp.coinbase.com/platform/v2/x402"
+        "FACILITATOR_URL": "https://pay.openfacilitator.io",
+        "SANCTIONS_SNAPSHOT_URL": "",
+        "CONTACT_EMAIL": ""
+      }
+    }
+  }
+  // Optional Free Cloudflare KV namespace for CEIS/CNEP sanctions index (<1ms lookup):
+  // "kv_namespaces": [
+  //   {
+  //     "binding": "SANCTIONS_KV",
+  //     "id": "<YOUR_KV_NAMESPACE_ID>"
+  //   }
+  // ]
+}

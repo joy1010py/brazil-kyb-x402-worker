@@ -1,0 +1,12 @@
+# Local overrides for `npx wrangler dev` (never commit .dev.vars)
+# Public wallet address that receives USDC on Base (NOT a private key!)
+X402_PAY_TO=0x000000000000000000000000000000000000dEaD
+X402_NETWORK=eip155:84532
+X402_PRICE_USD=$0.008
+FACILITATOR_URL=https://x402.org/facilitator
+SANCTIONS_SNAPSHOT_URL=
+CONTACT_EMAIL=
+
+# Optional: Only needed if using Coinbase CDP Facilitator in production (set via `npx wrangler secret put`)
+# CDP_API_KEY_ID=
+# CDP_API_KEY_SECRET=

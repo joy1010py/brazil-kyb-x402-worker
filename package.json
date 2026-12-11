@@ -1,0 +1,31 @@
+{
+  "name": "brazil-kyb-x402-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Brazil KYB & Risk Pack API on Cloudflare Workers with x402 USDC micropayments on Base",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "cf-typegen": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:x402": "tsx scripts/test_x402_client.ts"
+  },
+  "dependencies": {
+    "@x402/core": "^2.34.0",
+    "@x402/evm": "^2.34.0",
+    "@x402/extensions": "^2.34.0",
+    "@x402/hono": "^2.34.0",
+    "hono": "^4.13.24"
+  },
+  "devDependencies": {
+    "@x402/fetch": "^2.34.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "viem": "^2.21.0",
+    "vitest": "^3.0.0",
+    "wrangler": "^4.60.0"
+  }
+}
