@@ -12,6 +12,7 @@ export interface DiscoveryConfig {
   priceUsd: string;
   payTo: string;
   facilitatorUrl: string;
+  contactEmail?: string;
 }
 
 export function buildRootDocument(cfg: DiscoveryConfig) {
@@ -60,6 +61,10 @@ export function buildOpenApiSpec(cfg: DiscoveryConfig) {
       version: "1.0.0",
       description:
         "Pay-per-call Brazilian CNPJ KYB verification and deterministic risk scoring (0-100) powered by Cloudflare Workers and x402 USDC micropayments on Base. Supports both numeric and 2026 alphanumeric CNPJs (IN RFB 2.229/2024).",
+      contact: {
+        name: "Brazil KYB & Risk Pack",
+        email: cfg.contactEmail || "joylez29@hotmail.com",
+      },
     },
     servers: [{ url: cfg.baseUrl }],
     paths: {
@@ -69,13 +74,15 @@ export function buildOpenApiSpec(cfg: DiscoveryConfig) {
           summary: "Validate Brazilian CNPJ check digits (Free)",
           description:
             "Performs offline Modulo 11 checksum validation for numeric and alphanumeric Brazilian CNPJs. Always free.",
+          security: [],
           parameters: [
             {
               name: "cnpj",
               in: "path",
               required: true,
               description: "14-character Brazilian CNPJ (formatted or digits/alphanumeric only).",
-              schema: { type: "string", example: "19131243000197" },
+              example: "19131243000197",
+              schema: { type: "string", default: "19131243000197", example: "19131243000197" },
             },
           ],
           responses: {
@@ -119,7 +126,8 @@ export function buildOpenApiSpec(cfg: DiscoveryConfig) {
               in: "path",
               required: true,
               description: "Valid 14-character Brazilian CNPJ (e.g., 19131243000197).",
-              schema: { type: "string", example: "19131243000197" },
+              example: "19131243000197",
+              schema: { type: "string", default: "19131243000197", example: "19131243000197" },
             },
           ],
           responses: {

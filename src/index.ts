@@ -41,8 +41,11 @@ function resolveConfig(env: Partial<WorkerBindings> | undefined, requestUrl: str
     network: (env?.X402_NETWORK || DEFAULT_NETWORK).trim(),
     priceUsd: (env?.X402_PRICE_USD || DEFAULT_PRICE).trim(),
     facilitatorUrl: (env?.FACILITATOR_URL || DEFAULT_FACILITATOR).trim(),
+    contactEmail: (env?.CONTACT_EMAIL || "").trim() || "joylez29@hotmail.com",
   };
 }
+
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f5132"/><circle cx="32" cy="32" r="18" fill="#ffc107"/><circle cx="32" cy="32" r="9" fill="#0d6efd"/></svg>`;
 
 /**
  * Cache compiled x402 Hono middleware per static env tuple so facilitator `/supported`
@@ -133,6 +136,13 @@ export function createApp() {
     return c.json(buildWellKnownX402(cfg));
   });
 
+  app.get("/favicon.ico", (c) => {
+    return c.body(FAVICON_SVG, 200, {
+      "Content-Type": "image/svg+xml; charset=utf-8",
+      "Cache-Control": "public, max-age=86400",
+    });
+  });
+
   app.get("/health", (c) => {
     const cfg = resolveConfig(c.env, c.req.url);
     return c.json({
@@ -160,6 +170,23 @@ export function createApp() {
   // --- Rule #4: Validate CNPJ checksum BEFORE x402 paywall (never charge invalid CNPJs) ---
   app.use("/v1/kyb/:cnpj", async (c, next) => {
     const raw = c.req.param("cnpj");
+    let decodedRaw = raw;
+    try {
+      decodedRaw = decodeURIComponent(raw);
+    } catch {
+      decodedRaw = raw;
+    }
+    const hasPaymentHeader = Boolean(
+      c.req.header("payment-signature") || c.req.header("x-payment")
+    );
+    // Allow OpenAPI template discovery probes (e.g. GET /v1/kyb/{cnpj} without payment)
+    // to reach the x402 paywall and receive the 402 Payment Required challenge.
+    if ((raw === "{cnpj}" || decodedRaw === "{cnpj}") && !hasPaymentHeader) {
+      c.set("cleanedCnpj", "");
+      await next();
+      return;
+    }
+
     const cleaned = cleanCnpj(raw);
     if (!isValidCnpj(cleaned)) {
       return c.json(
@@ -187,7 +214,22 @@ export function createApp() {
 
   // --- Paid KYB & Risk Pack endpoint ($0.008 USDC on Base) ---
   app.get("/v1/kyb/:cnpj", async (c) => {
-    const cleaned = c.get("cleanedCnpj");
+    const raw = c.req.param("cnpj");
+    const cleaned = c.get("cleanedCnpj") || cleanCnpj(raw);
+    if (!cleaned || !isValidCnpj(cleaned)) {
+      return c.json(
+        {
+          error: "invalid_cnpj",
+          message:
+            "Invalid Brazilian CNPJ format or Modulo 11 check digits. Payment settlement cancelled.",
+          input: raw,
+          cleaned_cnpj: cleaned,
+          valid: false,
+        },
+        400
+      );
+    }
+
     let ctx: { waitUntil(promise: Promise<unknown>): void } | undefined;
     try {
       ctx = c.executionCtx;

@@ -237,9 +237,18 @@ describe("Hono HTTP routes & pre-paywall CNPJ guard", () => {
 
     const openApiRes = await app.request("http://localhost/openapi.json", {}, TEST_ENV);
     expect(openApiRes.status).toBe(200);
-    const spec = (await openApiRes.json()) as { openapi: string; paths: Record<string, unknown> };
+    const spec = (await openApiRes.json()) as {
+      openapi: string;
+      info: { contact?: { email?: string } };
+      paths: Record<string, { get?: { security?: unknown[] } }>;
+    };
     expect(spec.openapi).toBe("3.1.0");
+    expect(spec.info.contact?.email).toBe("joylez29@hotmail.com");
+    expect(spec.paths["/v1/validate/{cnpj}"]?.get?.security).toEqual([]);
     expect(spec.paths["/v1/kyb/{cnpj}"]).toBeDefined();
+
+    const faviconRes = await app.request("http://localhost/favicon.ico", {}, TEST_ENV);
+    expect(faviconRes.status).toBe(200);
 
     const llmsRes = await app.request("http://localhost/llms.txt", {}, TEST_ENV);
     expect(llmsRes.status).toBe(200);
